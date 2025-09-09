@@ -1,0 +1,199 @@
+import java.util.*;
+
+// User class
+class User {
+    protected int id;
+    protected String name;
+    protected String role;
+    protected String email;
+
+    public User(int id, String name, String role, String email) {
+        this.id = id;
+        this.name = name;
+        this.role = role;
+        this.email = email;
+    }
+
+    public int getId() { return id; }
+    public String getName() { return name; }
+    public String getRole() { return role; }
+    public String getEmail() { return email; }
+
+    @Override
+    public String toString() {
+        return "User [id=" + id + ", name=" + name + ", role=" + role + ", email=" + email + "]";
+    }
+}
+
+// Inheritance: SalesManager extends User
+class SalesManager extends User {
+    private boolean approvalPrivileges;
+
+    public SalesManager(int id, String name, String role, String email, boolean approvalPrivileges) {
+        super(id, name, role, email);
+        this.approvalPrivileges = approvalPrivileges;
+    }
+
+    public boolean hasApprovalPrivileges() {
+        return approvalPrivileges;
+    }
+
+    @Override
+    public String toString() {
+        return "SalesManager [id=" + id + ", name=" + name + ", role=" + role + ", email=" + email +
+                ", approvalPrivileges=" + approvalPrivileges + "]";
+    }
+}
+
+// Lead class
+class Lead {
+    private int leadId;
+    private String company;
+    private String contactPerson;
+    private String status;
+    private int score;
+
+    public Lead(int leadId, String company, String contactPerson, String status, int score) {
+        this.leadId = leadId;
+        this.company = company;
+        this.contactPerson = contactPerson;
+        this.status = status;
+        this.score = score;
+    }
+
+    public int getLeadId() { return leadId; }
+    public String getCompany() { return company; }
+    public String getContactPerson() { return contactPerson; }
+    public String getStatus() { return status; }
+    public int getScore() { return score; }
+
+    public void setStatus(String status) { this.status = status; }
+
+    @Override
+    public String toString() {
+        return "Lead [leadId=" + leadId + ", company=" + company + ", contactPerson=" + contactPerson +
+                ", status=" + status + ", score=" + score + "]";
+    }
+}
+
+// Customer class
+class Customer {
+    private int customerId;
+    private String company;
+    private String primaryContact;
+    private List<String> contracts;
+
+    public Customer(int customerId, String company, String primaryContact) {
+        this.customerId = customerId;
+        this.company = company;
+        this.primaryContact = primaryContact;
+        this.contracts = new ArrayList<>();
+    }
+
+    public void addContract(String contract) {
+        contracts.add(contract);
+    }
+
+    @Override
+    public String toString() {
+        return "Customer [customerId=" + customerId + ", company=" + company +
+                ", primaryContact=" + primaryContact + ", contracts=" + contracts + "]";
+    }
+}
+
+// CRMManager class
+class CRMManager {
+    private List<User> users = new ArrayList<>();
+    private List<Lead> leads = new ArrayList<>();
+    private List<Customer> customers = new ArrayList<>();
+
+    public void addUser(User user) {
+        users.add(user);
+    }
+
+    public void addLead(Lead lead) {
+        leads.add(lead);
+    }
+
+    public void convertLead(int leadId) {
+        for (Lead lead : leads) {
+            if (lead.getLeadId() == leadId) {
+                Customer customer = new Customer(leadId, lead.getCompany(), lead.getContactPerson());
+                customers.add(customer);
+                lead.setStatus("Converted");
+                System.out.println("Lead converted to Customer: " + customer);
+                return;
+            }
+        }
+        System.out.println("Lead not found!");
+    }
+
+    // Method Overloading: search by company or score
+    public List<Lead> search(String company) {
+        List<Lead> result = new ArrayList<>();
+        for (Lead lead : leads) {
+            if (lead.getCompany().equalsIgnoreCase(company)) {
+                result.add(lead);
+            }
+        }
+        return result;
+    }
+
+    public List<Lead> search(int score) {
+        List<Lead> result = new ArrayList<>();
+        for (Lead lead : leads) {
+            if (lead.getScore() >= score) {
+                result.add(lead);
+            }
+        }
+        return result;
+    }
+
+    // Filter by status
+    public List<Lead> listByStatus(String status) {
+        List<Lead> result = new ArrayList<>();
+        for (Lead lead : leads) {
+            if (lead.getStatus().equalsIgnoreCase(status)) {
+                result.add(lead);
+            }
+        }
+        return result;
+    }
+
+    public void generateReport() {
+        System.out.println("=== CRM Report ===");
+        System.out.println("Users: " + users.size());
+        System.out.println("Leads: " + leads.size());
+        System.out.println("Customers: " + customers.size());
+    }
+}
+
+// Main Class
+public class CRMAppMain {
+    public static void main(String[] args) {
+        CRMManager crm = new CRMManager();
+
+        // Add Users
+        User u1 = new User(1, "Alice", "Executive", "alice@example.com");
+        SalesManager sm1 = new SalesManager(2, "Bob", "Manager", "bob@example.com", true);
+        crm.addUser(u1);
+        crm.addUser(sm1);
+
+        // Add Leads
+        crm.addLead(new Lead(101, "ABC Corp", "John", "New", 80));
+        crm.addLead(new Lead(102, "XYZ Ltd", "Mike", "New", 60));
+
+        // Convert Lead
+        crm.convertLead(101);
+
+        // Search
+        System.out.println("Search by company 'XYZ Ltd': " + crm.search("XYZ Ltd"));
+        System.out.println("Search by score >=70: " + crm.search(70));
+
+        // List by status
+        System.out.println("Converted Leads: " + crm.listByStatus("Converted"));
+
+        // Generate report
+        crm.generateReport();
+    }
+}
